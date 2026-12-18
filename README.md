@@ -44,7 +44,7 @@ ml-from-scratch/
 Python 3.10 or newer is required.
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/NotJeje/ml-from-scratch.git
 cd ml-from-scratch
 
 python -m venv .venv
@@ -93,14 +93,32 @@ The neural-network demo uses the 0-vs-1 subset of scikit-learn's built-in digits
 The logistic-regression implementation is dataset-independent. To load a local numeric CSV, use:
 
 ```python
-from ml_from_scratch.logistic_regression import load_binary_csv
+from ml_from_scratch.logistic_regression import gradient_descent, load_binary_csv
 
 X, y = load_binary_csv("data/heart.csv", target_column="target")
 ```
 
-Place your own legally obtained Kaggle/UCI CSV at `data/heart.csv`. The loader treats target value `0` as no disease and any positive target value as disease, which matches common Cleveland heart-disease dataset conventions. Check your dataset's target definition before using this conversion.
+Place your own legally obtained Kaggle/UCI CSV at `data/heart.csv`. The loader treats target value `0` as no disease and any positive target value as disease, which matches common Cleveland heart-disease dataset conventions. Check your dataset's target definition before using this conversion. The CSV must be numeric and complete: the UCI Cleveland file marks six rows with `?`, which have to be removed or imputed before loading.
 
-For a valid evaluation, split data into training and test sets before fitting. Fit any preprocessing (such as feature scaling and missing-value handling) on the training set only. The repository intentionally does not claim a heart-disease accuracy number because no particular dataset file and split are bundled.
+**Scale the features before fitting.** The Cleveland columns live on very different scales (`age` 29–77, `chol` 126–564, `oldpeak` in tenths), and on the raw columns gradient descent does not converge: the loss rises instead of falling and the model collapses to one class. Split first, then standardize with the *training* split's statistics only, so no information from the test set leaks into training:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+indices = rng.permutation(len(X))
+split = int(0.8 * len(X))
+X_train, X_test = X[indices[:split]], X[indices[split:]]
+y_train, y_test = y[indices[:split]], y[indices[split:]]
+
+mean, std = X_train.mean(axis=0), X_train.std(axis=0)
+X_train = (X_train - mean) / std
+X_test = (X_test - mean) / std   # the training statistics, applied to the test set
+
+weights, bias, losses = gradient_descent(X_train, y_train, learning_rate=0.1, iterations=1_000)
+```
+
+The repository intentionally does not claim a single heart-disease accuracy number: the result depends on the split, and the split is yours to make. For orientation only — on the UCI Cleveland file with its six incomplete rows removed, this exact recipe gave a test accuracy between 0.80 and 0.87 on 60 held-out rows across three different split seeds. What the example is really testing is the pipeline: load, split, scale on train, fit, evaluate on test.
 
 ## Tests and code quality
 

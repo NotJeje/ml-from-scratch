@@ -88,7 +88,7 @@ def main() -> None:
     w, b, costs = gradient_descent(X, y, learning_rate=0.01, iterations=1_000)
     print(f"w: {w:.4f}")
     print(f"b: {b:.4f}")
-    print(f"Initial cost: {costs[0]:.6f}")
+    print(f"Initial cost: {compute_cost(X, y, 0.0, 0.0):.6f}")
     print(f"Final cost: {costs[-1]:.8f}")
     plot_convergence(costs)
 
