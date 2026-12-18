@@ -135,4 +135,4 @@ This project was developed alongside foundational study of linear models, gradie
 
 ## License
 
-This project is released under the MIT License. Add a `LICENSE` file with the standard MIT text before publishing if you choose to distribute it under that license.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
