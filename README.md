@@ -100,7 +100,7 @@ X, y = load_binary_csv("data/heart.csv", target_column="target")
 
 Place your own legally obtained Kaggle/UCI CSV at `data/heart.csv`. The loader treats target value `0` as no disease and any positive target value as disease, which matches common Cleveland heart-disease dataset conventions. Check your dataset's target definition before using this conversion. The CSV must be numeric and complete: the UCI Cleveland file marks six rows with `?`, which have to be removed or imputed before loading.
 
-**Scale the features before fitting.** The Cleveland columns live on very different scales (`age` 29–77, `chol` 126–564, `oldpeak` in tenths), and on the raw columns gradient descent does not converge: the loss rises instead of falling and the model collapses to one class. Split first, then standardize with the *training* split's statistics only, so no information from the test set leaks into training:
+**Scale the features before fitting.** The Cleveland columns live on very different scales (`age` 29–77, `chol` 126–564, `oldpeak` in tenths), and on the raw columns gradient descent does not converge: the loss rises instead of falling, the weights blow up and the predicted probabilities saturate to 0 or 1. Split first, then standardize with the *training* split's statistics only, so no information from the test set leaks into training:
 
 ```python
 import numpy as np
